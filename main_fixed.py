@@ -11,6 +11,10 @@ logger = logging.getLogger(__name__)
 
 GROUP_CHAT_ID = int(os.getenv("GROUP_CHAT_ID"))
 BOT_TOKEN = os.getenv("BOT_TOKEN")
+GOOGLE_CREDS_JSON = os.getenv("GOOGLE_CREDS_JSON")
+
+if not BOT_TOKEN or not GROUP_CHAT_ID or not GOOGLE_CREDS_JSON:
+    raise ValueError("Missing required environment variables. Please set BOT_TOKEN, GROUP_CHAT_ID, and GOOGLE_CREDS_JSON in Secrets.")
 
 BUDGET, DISTRICT, TIMING, CREDIT, PHONE = range(5)
 
@@ -19,7 +23,8 @@ def save_to_sheet(data):
         "https://spreadsheets.google.com/feeds",
         "https://www.googleapis.com/auth/drive"
     ]
-    creds = ServiceAccountCredentials.from_json_keyfile_name("credentials.json", scope)
+    creds_dict = json.loads(GOOGLE_CREDS_JSON)
+    creds = ServiceAccountCredentials.from_json_keyfile_name(creds_dict, scope)
     client = gspread.authorize(creds)
     sheet = client.open("Telegram Leads").sheet1
 
